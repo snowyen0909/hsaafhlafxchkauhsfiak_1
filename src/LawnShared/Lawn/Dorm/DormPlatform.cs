@@ -121,12 +121,28 @@ internal static class DormPlatform
 		GlobalStaticVars.gLawnApp.PlaySample(theSound);
 	}
 
-	/// <summary>The girl's zen-garden voice line (1 or 2). Leave empty if the target has no PlantVoice.</summary>
+	private static SoundInstance sVoice;
+
+	private static uint sVoiceId;
+
+	/// <summary>Whether the last dorm voice line is still being spoken.</summary>
+	private static bool VoicePlaying()
+	{
+		return sVoice is XNASoundInstance x && !x.IsReleased() && x.SoundId == sVoiceId && x.IsPlaying();
+	}
+
+	/// <summary>The girl's zen-garden voice line (1 or 2). Leave empty if the target has no PlantVoice.
+	/// Only one line at a time: taps while a girl is still talking get her reaction but no new voice.</summary>
 	public static void PlayVoice(SeedType theSeed, int theWhich)
 	{
 		try
 		{
-			PlantVoice.Play(theSeed, SeedType.None, theWhich == 1 ? PlantVoice.VoiceType.Garden1 : PlantVoice.VoiceType.Garden2);
+			if (VoicePlaying())
+			{
+				return;
+			}
+			sVoice = PlantVoice.Play(theSeed, SeedType.None, theWhich == 1 ? PlantVoice.VoiceType.Garden1 : PlantVoice.VoiceType.Garden2);
+			sVoiceId = (sVoice as XNASoundInstance)?.SoundId ?? 0u;
 		}
 		catch (Exception ex)
 		{

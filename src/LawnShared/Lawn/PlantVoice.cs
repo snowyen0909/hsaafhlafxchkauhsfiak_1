@@ -93,11 +93,12 @@ public static class PlantVoice
 		}
 	}
 
-	public static void Play(SeedType seedType, SeedType imitatorType, VoiceType purpose)
+	/// <summary>Plays one voice line; returns the playing instance (null when there is none or no free channel).</summary>
+	public static SoundInstance Play(SeedType seedType, SeedType imitatorType, VoiceType purpose)
 	{
 		if (Tavel.IsCustom(seedType) || Tavel.IsCustom(imitatorType))
 		{
-			return; // 塔维尔's plants have no voice lines
+			return null; // 塔维尔's plants have no voice lines
 		}
 		SoundManager mSoundManager = GlobalStaticVars.gSexyAppBase.mSoundManager;
 		if (purpose > VoiceType.NumVoiceTypes)
@@ -113,16 +114,18 @@ public static class PlantVoice
 				num2 = Prepare(seedType, purpose, isSpecial: true);
 				if (!num2.HasValue)
 				{
-					return;
+					return null;
 				}
 			}
-			mSoundManager.GetSoundInstance(num2.Value)?.Play(looping: false);
+			SoundInstance aInstance = mSoundManager.GetSoundInstance(num2.Value);
+			aInstance?.Play(looping: false);
+			return aInstance;
 		}
 		else
 		{
 			if (seedType < SeedType.Peashooter || (int)seedType >= cachedSoundEffects.GetLength(0))
 			{
-				return;
+				return null;
 			}
 			uint? num = cachedSoundEffects[(int)seedType, (int)purpose];
 			uint? num2;
@@ -135,10 +138,12 @@ public static class PlantVoice
 				num2 = Prepare(seedType, purpose);
 				if (!num2.HasValue)
 				{
-					return;
+					return null;
 				}
 			}
-			mSoundManager.GetSoundInstance(num2.Value)?.Play(looping: false);
+			SoundInstance aInstance = mSoundManager.GetSoundInstance(num2.Value);
+			aInstance?.Play(looping: false);
+			return aInstance;
 		}
 	}
 
